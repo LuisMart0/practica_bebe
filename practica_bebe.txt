@@ -1,0 +1,184 @@
+enum class EstadosBebes {
+    despierto,
+    llorando,
+    dormido,
+    comiendo,
+    cagado_y_miado,
+    viendo_paw_patrol,
+    tieso
+}
+
+class Bebe(
+    var nombre: String,
+    var hambre: Int,
+    var pañal_lleno: Int,
+    var sueño: Int,
+    var estado: EstadosBebes = EstadosBebes.despierto,
+) {
+
+    fun alimentar() {
+        if (estado == EstadosBebes.despierto || estado == EstadosBebes.comiendo || estado == EstadosBebes.llorando) {
+            estado = EstadosBebes.comiendo
+            hambre -= 40
+            if (hambre < 0) hambre = 0
+            println("${nombre} esta comiendo.")
+        } else {
+            println("No se puede alimentar a ${nombre} en este estado (${estado}).")
+        }
+    }
+
+    fun dormir() {
+        if (estado == EstadosBebes.despierto && sueño > 49) {
+            estado = EstadosBebes.dormido
+            sueño = 0
+            println("${nombre} se ha dormido.")
+        } else {
+            println("No se puede dormir a ${nombre} ahora, esta ${estado}.")
+        }
+    }
+
+    fun despertar() {
+        if (estado == EstadosBebes.dormido) {
+            estado = EstadosBebes.despierto
+            println("${nombre} ha despertado.")
+        } else {
+            println("${nombre} ya esta despierto.")
+        }
+    }
+
+    fun despertar_con_agua() {
+        if (estado == EstadosBebes.dormido) {
+            estado = EstadosBebes.tieso
+            println("¡Oops! ${nombre} parece no moverse.")
+        } else {
+            println("No puedes mojar a ${nombre} ahora mismo, esta ${estado}.")
+        }
+    }
+
+    fun cambiar_pañal() {
+        if (pañal_lleno > 50 && (estado == EstadosBebes.despierto || estado == EstadosBebes.llorando)) {
+            pañal_lleno = 0
+            estado = EstadosBebes.despierto
+            println("Se le quito el pañal cagado a ${nombre}.")
+        } else {
+            println("El pañal de ${nombre} no necesita ser cambiado o no se puede en este momento (${estado}).")
+        }
+    }
+
+    fun ver_paw_patrol() {
+        if (estado == EstadosBebes.despierto) {
+            estado = EstadosBebes.viendo_paw_patrol
+            println("${nombre} esta viendo Paw Patrol.")
+        } else {
+            println("${nombre} no puede ver Paw Patrol ahora, esta ${estado}.")
+        }
+    }
+
+    fun llorar() {
+        if (estado == EstadosBebes.despierto && (hambre > 70 || pañal_lleno > 70 || sueño > 70)) {
+            estado = EstadosBebes.llorando
+            println("${nombre} esta llorandoOoOoOo")
+        } else {
+            println("${nombre} no tiene por qué llorar en este momento.")
+        }
+    }
+
+    fun calmar() {
+        if (estado == EstadosBebes.llorando) {
+            estado = EstadosBebes.despierto
+            println("${nombre}  al fin dejo de llorar")
+        } else {
+            println("Juanito no esta llorando")
+        }
+    }
+
+    fun resucitar() {
+        if (estado == EstadosBebes.tieso) {
+            estado = EstadosBebes.despierto
+            println("${nombre} ha vuelto a la vida:D")
+        } else {
+            println("${nombre} no esta tieso.")
+        }
+    }
+
+    fun actualizar_estado() {
+        when (estado) {
+            EstadosBebes.despierto -> {
+                sueño += 5
+                hambre += 5
+                pañal_lleno += 3
+                if (hambre > 70 || pañal_lleno > 70 || sueño > 70) {
+                    llorar()
+                }
+            }
+            EstadosBebes.comiendo -> {
+                pañal_lleno += 5
+                hambre += 1
+            }
+            EstadosBebes.dormido -> {
+                sueño -= 10
+                if (sueño < 0) sueño = 0
+            }
+            EstadosBebes.llorando -> {
+                sueño += 10
+                hambre += 10
+                pañal_lleno += 5
+            }
+            EstadosBebes.viendo_paw_patrol -> {
+                sueño += 2
+                hambre += 2
+                pañal_lleno += 1
+            }
+            EstadosBebes.tieso -> {
+                // Fin del Bebe
+            }
+            else -> {
+                // No hay cambios en otros estados
+            }
+        }
+    }
+    //when para gestionar el comportamiento segun el estado
+    fun estado_actual(): String {
+        return when (estado) {
+            EstadosBebes.despierto -> "Juanito esta despierto"
+            EstadosBebes.tieso -> "Juanito ha muerto"
+            EstadosBebes.dormido -> "Esta mimish"
+            EstadosBebes.comiendo -> "Se esta atascando de comida"
+            EstadosBebes.llorando -> "(Llanto de Bebe)"
+            EstadosBebes.cagado_y_miado -> "Algo Huele a muerto "
+            EstadosBebes.viendo_paw_patrol -> "(Imita sonidos de perro)"
+        }
+    }
+}
+
+fun main() {
+    val JackieShieras = Bebe("Jackie Shieras", 50, 10, 70)
+    val Juanito = Bebe("Juanito", 10, 80, 20)
+
+    println(" Comportamiento de ${JackieShieras.nombre}")
+    println("Estado inicial: ${JackieShieras.estado_actual()}")
+    JackieShieras.dormir()
+    println("Después de intentar dormir: ${JackieShieras.estado_actual()}")
+    JackieShieras.despertar_con_agua()
+    println("Después de mojarlo: ${JackieShieras.estado_actual()}")
+    
+    //validacion del flujo
+    JackieShieras.alimentar()
+    JackieShieras.dormir()
+    JackieShieras.resucitar()
+    println("Después de resucitarlo: ${JackieShieras.estado_actual()}")
+    JackieShieras.alimentar()
+    println("Después de alimentarlo: ${JackieShieras.estado_actual()}")
+
+    println("\n Comportamiento de ${Juanito.nombre} ")
+    println("Estado inicial: ${Juanito.estado_actual()}")
+    println("Hambre: ${Juanito.hambre}, Pañal: ${Juanito.pañal_lleno}, Sueño: ${Juanito.sueño}")
+    Juanito.llorar()
+    println("Intenta llorar: ${Juanito.estado_actual()}")
+    Juanito.cambiar_pañal()
+    println("Después de cambiarle el pañal: Pañal: ${Juanito.pañal_lleno}")
+    Juanito.calmar()
+    println("Después de calmarlo: ${Juanito.estado_actual()}")
+    Juanito.ver_paw_patrol()
+    println("Intenta ver Paw Patrol: ${Juanito.estado_actual()}")
+}
