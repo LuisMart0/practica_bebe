@@ -8,6 +8,107 @@ enum class EstadosBebes {
     tieso
 }
 
+// Interfaces para comportamientos
+interface IAlimentacion {
+    fun alimentar(bebe: Bebe)
+}
+
+interface IMantenimiento {
+    fun cambiarPañal(bebe: Bebe)
+}
+
+interface IDormir {
+    fun dormir(bebe: Bebe)
+    fun despertar(bebe: Bebe)
+}
+
+interface IEntretenimiento {
+    fun verPawPatrol(bebe: Bebe)
+}
+
+interface IEmergencia {
+    fun despertarConAgua(bebe: Bebe)
+    fun resucitar(bebe: Bebe)
+}
+
+// Implementcion de logica en clases
+class Biberon : IAlimentacion {
+    override fun alimentar(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.despierto || bebe.estado == EstadosBebes.comiendo || bebe.estado == EstadosBebes.llorando) {
+            bebe.estado = EstadosBebes.comiendo
+            bebe.hambre -= 40
+            if (bebe.hambre < 0) bebe.hambre = 0
+            println("${bebe.nombre} esta comiendo.")
+        } else {
+            println("No se puede alimentar a ${bebe.nombre} en este estado (${bebe.estado}).")
+        }
+    }
+}
+
+class Cuna : IDormir {
+    override fun dormir(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.despierto && bebe.sueño > 49) {
+            bebe.estado = EstadosBebes.dormido
+            bebe.sueño = 0
+            println("${bebe.nombre} se ha dormido.")
+        } else {
+            println("No se puede dormir a ${bebe.nombre} ahora, esta ${bebe.estado}.")
+        }
+    }
+
+    override fun despertar(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.dormido) {
+            bebe.estado = EstadosBebes.despierto
+            println("${bebe.nombre} ha despertado.")
+        } else {
+            println("${bebe.nombre} ya esta despierto.")
+        }
+    }
+}
+
+class Pañal : IMantenimiento {
+    override fun cambiarPañal(bebe: Bebe) {
+        if (bebe.pañal_lleno > 50 && (bebe.estado == EstadosBebes.despierto || bebe.estado == EstadosBebes.llorando)) {
+            bebe.pañal_lleno = 0
+            bebe.estado = EstadosBebes.despierto
+            println("Se le quito el pañal cagado a ${bebe.nombre}.")
+        } else {
+            println("El pañal de ${bebe.nombre} no necesita ser cambiado o no se puede en este momento (${bebe.estado}).")
+        }
+    }
+}
+
+class Television : IEntretenimiento {
+    override fun verPawPatrol(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.despierto) {
+            bebe.estado = EstadosBebes.viendo_paw_patrol
+            println("${bebe.nombre} esta viendo Paw Patrol.")
+        } else {
+            println("${bebe.nombre} no puede ver Paw Patrol ahora, esta ${bebe.estado}.")
+        }
+    }
+}
+
+class PrimerosAuxilios : IEmergencia {
+    override fun despertarConAgua(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.dormido) {
+            bebe.estado = EstadosBebes.tieso
+            println("¡Oops! ${bebe.nombre} parece no moverse.")
+        } else {
+            println("No puedes mojar a ${bebe.nombre} ahora mismo, esta ${bebe.estado}.")
+        }
+    }
+
+    override fun resucitar(bebe: Bebe) {
+        if (bebe.estado == EstadosBebes.tieso) {
+            bebe.estado = EstadosBebes.despierto
+            println("${bebe.nombre} ha vuelto a la vida:D")
+        } else {
+            println("${bebe.nombre} no esta tieso.")
+        }
+    }
+}
+
 class Bebe(
     var nombre: String,
     var hambre: Int,
@@ -15,64 +116,12 @@ class Bebe(
     var sueño: Int,
     var estado: EstadosBebes = EstadosBebes.despierto,
 ) {
-
-    fun alimentar() {
-        if (estado == EstadosBebes.despierto || estado == EstadosBebes.comiendo || estado == EstadosBebes.llorando) {
-            estado = EstadosBebes.comiendo
-            hambre -= 40
-            if (hambre < 0) hambre = 0
-            println("${nombre} esta comiendo.")
-        } else {
-            println("No se puede alimentar a ${nombre} en este estado (${estado}).")
-        }
-    }
-
-    fun dormir() {
-        if (estado == EstadosBebes.despierto && sueño > 49) {
-            estado = EstadosBebes.dormido
-            sueño = 0
-            println("${nombre} se ha dormido.")
-        } else {
-            println("No se puede dormir a ${nombre} ahora, esta ${estado}.")
-        }
-    }
-
-    fun despertar() {
-        if (estado == EstadosBebes.dormido) {
-            estado = EstadosBebes.despierto
-            println("${nombre} ha despertado.")
-        } else {
-            println("${nombre} ya esta despierto.")
-        }
-    }
-
-    fun despertar_con_agua() {
-        if (estado == EstadosBebes.dormido) {
-            estado = EstadosBebes.tieso
-            println("¡Oops! ${nombre} parece no moverse.")
-        } else {
-            println("No puedes mojar a ${nombre} ahora mismo, esta ${estado}.")
-        }
-    }
-
-    fun cambiar_pañal() {
-        if (pañal_lleno > 50 && (estado == EstadosBebes.despierto || estado == EstadosBebes.llorando)) {
-            pañal_lleno = 0
-            estado = EstadosBebes.despierto
-            println("Se le quito el pañal cagado a ${nombre}.")
-        } else {
-            println("El pañal de ${nombre} no necesita ser cambiado o no se puede en este momento (${estado}).")
-        }
-    }
-
-    fun ver_paw_patrol() {
-        if (estado == EstadosBebes.despierto) {
-            estado = EstadosBebes.viendo_paw_patrol
-            println("${nombre} esta viendo Paw Patrol.")
-        } else {
-            println("${nombre} no puede ver Paw Patrol ahora, esta ${estado}.")
-        }
-    }
+    // Propiedades que delegan comportameintos 
+    val alimentador = Biberon()
+    val lugarDeDescanso = Cuna()
+    val cuidadorDePañal = Pañal()
+    val entretenimiento = Television()
+    val emergencia = PrimerosAuxilios()
 
     fun llorar() {
         if (estado == EstadosBebes.despierto && (hambre > 70 || pañal_lleno > 70 || sueño > 70)) {
@@ -86,18 +135,9 @@ class Bebe(
     fun calmar() {
         if (estado == EstadosBebes.llorando) {
             estado = EstadosBebes.despierto
-            println("${nombre}  al fin dejo de llorar")
+            println("${nombre} al fin dejo de llorar")
         } else {
             println("Juanito no esta llorando")
-        }
-    }
-
-    fun resucitar() {
-        if (estado == EstadosBebes.tieso) {
-            estado = EstadosBebes.despierto
-            println("${nombre} ha vuelto a la vida:D")
-        } else {
-            println("${nombre} no esta tieso.")
         }
     }
 
@@ -130,14 +170,12 @@ class Bebe(
                 pañal_lleno += 1
             }
             EstadosBebes.tieso -> {
-                // Fin del Bebe
+                // Fin del Bebe (murio)
             }
-            else -> {
-                // No hay cambios en otros estados
-            }
+            else -> {}
         }
     }
-    //when para gestionar el comportamiento segun el estado
+
     fun estado_actual(): String {
         return when (estado) {
             EstadosBebes.despierto -> "Juanito esta despierto"
@@ -157,17 +195,17 @@ fun main() {
 
     println(" Comportamiento de ${JackieShieras.nombre}")
     println("Estado inicial: ${JackieShieras.estado_actual()}")
-    JackieShieras.dormir()
+    JackieShieras.lugarDeDescanso.dormir(JackieShieras)
     println("Después de intentar dormir: ${JackieShieras.estado_actual()}")
-    JackieShieras.despertar_con_agua()
+    JackieShieras.emergencia.despertarConAgua(JackieShieras)
     println("Después de mojarlo: ${JackieShieras.estado_actual()}")
     
     //validacion del flujo
-    JackieShieras.alimentar()
-    JackieShieras.dormir()
-    JackieShieras.resucitar()
+    JackieShieras.alimentador.alimentar(JackieShieras)
+    JackieShieras.lugarDeDescanso.dormir(JackieShieras)
+    JackieShieras.emergencia.resucitar(JackieShieras)
     println("Después de resucitarlo: ${JackieShieras.estado_actual()}")
-    JackieShieras.alimentar()
+    JackieShieras.alimentador.alimentar(JackieShieras)
     println("Después de alimentarlo: ${JackieShieras.estado_actual()}")
 
     println("\n Comportamiento de ${Juanito.nombre} ")
@@ -175,10 +213,10 @@ fun main() {
     println("Hambre: ${Juanito.hambre}, Pañal: ${Juanito.pañal_lleno}, Sueño: ${Juanito.sueño}")
     Juanito.llorar()
     println("Intenta llorar: ${Juanito.estado_actual()}")
-    Juanito.cambiar_pañal()
+    Juanito.cuidadorDePañal.cambiarPañal(Juanito)
     println("Después de cambiarle el pañal: Pañal: ${Juanito.pañal_lleno}")
     Juanito.calmar()
     println("Después de calmarlo: ${Juanito.estado_actual()}")
-    Juanito.ver_paw_patrol()
+    Juanito.entretenimiento.verPawPatrol(Juanito)
     println("Intenta ver Paw Patrol: ${Juanito.estado_actual()}")
 }
